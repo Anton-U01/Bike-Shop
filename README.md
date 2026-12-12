@@ -1,23 +1,110 @@
-# Online-Bike-Shop
-This is web platform for the sale of bicycles and bicycle parts.
-There are two types of roles available - user and administrator. Authorization and authentication mechanisms are integrated via Spring Security.
-Users have the opportunity to create their own profile by registering. After successful registration with valid data, the user has the opportunity to log into his profile and, depending on his role, can perform certain actions.
-The user has the opportunity to view the page with all products, where it is possible to sort the products in several directions - price in ascending and descending order,
-as well as by relevance - newest or oldest products. The project includes filtering and search functionality.
-The search engine allows users to search for products by name by entering keywords related to the product.
-The user can add/remove a product to/from the list of favorites which he can find in the navigation part of the site. On the page with all products there are two more buttons for each offer - Read more and Buy button.
-Upon clicking the first button, the application navigates to a page where all the information about a given product is located and there is a functionality to leave a review under the corresponding product.
-When choosing to buy, the user can also choose the desired quantity. After confirmation, the product is added to the "Cart".
-There are options to change the quantity, remove the product from the "Cart" or proceed to the next step, where the user is asked for the delivery details of the purchase.
-It is possible to choose between the data already provided by the user during registration or to enter new ones. After all of the above, the user reaches the stage of making a payment,
-where he is redirected to a page (hosted from Stripe) requiring the provision of bank card details and, as a result of a successful payment, the user receives an order confirmation email with details about it.
-Each user has a profile section that contains: a page with profile details - offers the possibility to view the data and change the username; page with the orders made – here you can see the history of all the orders made, with details of each purchase, date, status, etc.
-Admin can add new products by filling necessary forms with product information. Additionally, he has the ability to edit existing product information and to delete prodcuts.
-After an order is processed and shipped, he can mark it as delivered, and upon marking an order as delivered, the system automatically sends an email notification to the user informing him that the order has been successfully delivered.
-After successful delivery, admin can archive the orders. The administrator has the ability to add and remove user roles, giving them control over the access rights and actions each user can perform in the application. 
-Additionally, the administrator can delete users from the system.
-Link to the separate service for the reviews: https://github.com/Anton-U01/Reviews---Separate-service-with-Rest-Controller;
-Used environment variables:
-1. EMAIL - valid email for the smpt server
-2. APP_EMAIL_PASSWORD - app password generated from the google account with the same email
-3. STRIPE_API_KEY, STRIPE_PUBLIC_KEY - personal keys given from the Stripe system
+# Online Bike Shop
+
+A web platform for selling bicycles and bicycle parts, with separate roles for customers and administrators.
+
+## Table of Contents
+
+- [Features](#features)
+  - [User](#user)
+  - [Administrator](#administrator)
+  - [Scheduled Tasks](#scheduled-tasks)
+  - [Localization](#localization)
+- [Tech Stack](#tech-stack)
+- [Reviews Service](#reviews-service)
+- [Configuration](#configuration)
+- [Getting Started](#getting-started)
+
+## Features
+
+Authentication and authorization are handled with **Spring Security**. There are two roles: **User** and **Administrator**.
+
+### User
+
+**Account**
+- Register with valid data and log in to a personal profile
+- View profile details and change the username
+- View order history with details for each purchase (date, status, etc.)
+
+**Browsing products**
+- View all products, sorted by price (ascending or descending) or by relevance (newest or oldest)
+- Filter products and search by name using keywords
+- Add or remove products from the favorites list, available in the site navigation
+- Open a product page with full details and leave a review
+
+**Buying**
+1. Choose **Buy** and select the desired quantity. The product is added to the cart.
+2. In the cart, change the quantity, remove a product, or continue.
+3. Enter delivery details: reuse the data from registration or provide new ones.
+4. Pay on a page hosted by **Stripe** (bank card details).
+5. After a successful payment, receive an order confirmation email with the order details.
+
+### Administrator
+
+**Products**
+- Add new bikes and parts through a form
+- Edit or delete existing products
+
+**Orders**
+- View all completed orders (paid by users) on the **Orders** page in the admin navigation
+- Mark a processed and shipped order as delivered. The user automatically receives a delivery notification email.
+- Archive orders after successful delivery
+
+**Users**
+- Add and remove user roles to control access rights
+- Delete users from the system
+
+### Scheduled Tasks
+
+Two jobs run every day at 03:00:
+- Archived orders older than 60 days are deleted.
+- Products created more than 60 days ago are deleted.
+
+### Localization
+
+The interface is available in **English** and **Bulgarian**. Switch the language with the `lang` request parameter, e.g. `?lang=bg` or `?lang=en`.
+
+## Tech Stack
+
+- Java 17
+- Spring Boot 3.3 (Web, Data JPA, Security, Validation, Mail)
+- MySQL 8
+- Thymeleaf with Spring Security extras
+- ModelMapper
+- Stripe Java SDK (payments)
+- Gmail SMTP (email notifications)
+- Gradle
+
+## Reviews Service
+
+Product reviews are handled by a separate REST service, which the shop calls at `http://localhost:8081` (set by `reviews.api.baseUrl` in `application.yml`):
+[Reviews - Separate service with REST controller](https://github.com/Anton-U01/Reviews---Separate-service-with-Rest-Controller)
+
+## Configuration
+
+The application uses these environment variables:
+
+| Variable | Description |
+|---|---|
+| `EMAIL` | A Gmail address used to send emails over SMTP |
+| `APP_EMAIL_PASSWORD` | An app password generated for that Google account |
+| `STRIPE_API_KEY` | Your Stripe secret key |
+| `STRIPE_PUBLIC_KEY` | Your Stripe publishable key |
+
+The database connection is set in `src/main/resources/application.yml`. By default it connects to a MySQL database named `bikeShop` on `localhost:3306` as `root`; change the username and password there to match your setup. The schema is created and updated automatically by Hibernate.
+
+## Getting Started
+
+**Prerequisites:** JDK 17, a running MySQL 8 server, and a Stripe account.
+
+1. Clone the repository
+   ```bash
+   git clone https://github.com/Anton-U01/Bike-Shop.git
+   cd Bike-Shop
+   ```
+2. Set the environment variables from the table above and the database credentials in `application.yml`.
+3. Start the [reviews service](#reviews-service) on port `8081`.
+4. Run the application
+   ```bash
+   ./gradlew bootRun
+   ```
+5. Open [http://localhost:8080](http://localhost:8080) in your browser.
